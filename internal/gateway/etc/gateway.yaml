@@ -1,0 +1,24 @@
+Name: gateway
+Host: 0.0.0.0
+Port: 8080
+Mode: dev
+
+Etcd:
+  Hosts:
+    - 127.0.0.1:2379
+
+UserRpc:
+  Etcd:
+    Hosts:
+      - 127.0.0.1:2379
+    Key: user.rpc
+
+BlogRpc:
+  Etcd:
+    Hosts:
+      - 127.0.0.1:2379
+    Key: blog.rpc
+
+Auth:
+  AccessSecret: blog_system_jwt_secret_2024
+  AccessExpire: 7200

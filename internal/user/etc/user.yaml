@@ -1,0 +1,20 @@
+Name: user
+Host: 0.0.0.0
+Port: 8081
+ListenOn: 0.0.0.0:8081
+Mode: dev
+
+Etcd:
+  Hosts:
+    - 127.0.0.1:2379
+  Key: user.rpc
+
+MySQL:
+  DataSource: root:password@tcp(localhost:3306)/blog_system?charset=utf8mb4&parseTime=True&loc=Local
+
+RedisConf:
+  Host: 127.0.0.1:6379
+  Type: node
+
+Salt: blog_system_salt_2024
+JwtSecret: blog_system_jwt_secret_2024

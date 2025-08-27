@@ -1,0 +1,152 @@
+syntax = "proto3";
+
+package blog;
+
+option go_package = "./api/blog";
+
+// 博客服务
+service Blog {
+  // 创建文章
+  rpc CreateArticle(CreateArticleReq) returns (CreateArticleResp);
+  // 获取文章详情
+  rpc GetArticle(GetArticleReq) returns (GetArticleResp);
+  // 获取文章列表
+  rpc GetArticleList(GetArticleListReq) returns (GetArticleListResp);
+  // 更新文章
+  rpc UpdateArticle(UpdateArticleReq) returns (UpdateArticleResp);
+  // 删除文章
+  rpc DeleteArticle(DeleteArticleReq) returns (DeleteArticleResp);
+  // 创建评论
+  rpc CreateComment(CreateCommentReq) returns (CreateCommentResp);
+  // 获取文章评论列表
+  rpc GetCommentList(GetCommentListReq) returns (GetCommentListResp);
+  // 删除评论
+  rpc DeleteComment(DeleteCommentReq) returns (DeleteCommentResp);
+}
+
+// 创建文章请求
+message CreateArticleReq {
+  int64 user_id = 1;
+  string title = 2;
+  string content = 3;
+  optional string summary = 4;
+  repeated string tags = 5;
+}
+
+// 创建文章响应
+message CreateArticleResp {
+  int64 article_id = 1;
+  string message = 2;
+}
+
+// 获取文章请求
+message GetArticleReq {
+  int64 article_id = 1;
+}
+
+// 获取文章响应
+message GetArticleResp {
+  int64 article_id = 1;
+  int64 user_id = 2;
+  string title = 3;
+  string content = 4;
+  string summary = 5;
+  repeated string tags = 6;
+  int64 view_count = 7;
+  int64 like_count = 8;
+  int64 comment_count = 9;
+  int64 created_at = 10;
+  int64 updated_at = 11;
+}
+
+// 获取文章列表请求
+message GetArticleListReq {
+  int64 page = 1;
+  int64 page_size = 2;
+  string keyword = 3;
+  repeated string tags = 4;
+}
+
+// 获取文章列表响应
+message GetArticleListResp {
+  repeated GetArticleResp articles = 1;
+  int64 total = 2;
+  int64 page = 3;
+  int64 page_size = 4;
+}
+
+// 更新文章请求
+message UpdateArticleReq {
+  int64 article_id = 1;
+  int64 user_id = 2;
+  string title = 3;
+  string content = 4;
+  string summary = 5;
+  repeated string tags = 6;
+}
+
+// 更新文章响应
+message UpdateArticleResp {
+  string message = 1;
+}
+
+// 删除文章请求
+message DeleteArticleReq {
+  int64 article_id = 1;
+  int64 user_id = 2;
+}
+
+// 删除文章响应
+message DeleteArticleResp {
+  string message = 1;
+}
+
+// 创建评论请求
+message CreateCommentReq {
+  int64 article_id = 1;
+  int64 user_id = 2;
+  string content = 3;
+  optional int64 parent_id = 4;
+}
+
+// 创建评论响应
+message CreateCommentResp {
+  int64 comment_id = 1;
+  string message = 2;
+}
+
+// 获取评论列表请求
+message GetCommentListReq {
+  int64 article_id = 1;
+  int64 page = 2;
+  int64 page_size = 3;
+}
+
+// 获取评论列表响应
+message GetCommentListResp {
+  repeated CommentInfo comments = 1;
+  int64 total = 2;
+}
+
+// 评论信息
+message CommentInfo {
+  int64 comment_id = 1;
+  int64 article_id = 2;
+  int64 user_id = 3;
+  string username = 4;
+  string nickname = 5;
+  string content = 6;
+  int64 parent_id = 7;
+  int64 created_at = 8;
+}
+
+// 删除评论请求
+message DeleteCommentReq {
+  int64 comment_id = 1;
+  int64 user_id = 2;
+}
+
+// 删除评论响应
+message DeleteCommentResp {
+  string message = 1;
+}

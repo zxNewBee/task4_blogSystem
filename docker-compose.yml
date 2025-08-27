@@ -1,0 +1,115 @@
+version: '3.8'
+
+services:
+  # MySQL数据库
+  mysql:
+    image: mysql:8.0
+    container_name: blog_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: blog_system
+      MYSQL_USER: blog_user
+      MYSQL_PASSWORD: blog_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    command: --default-authentication-plugin=mysql_native_password
+    networks:
+      - blog_network
+
+  # Redis缓存
+  redis:
+    image: redis:6.2-alpine
+    container_name: blog_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - blog_network
+
+  # ETCD服务发现
+  etcd:
+    image: quay.io/coreos/etcd:v3.5.0
+    container_name: blog_etcd
+    environment:
+      ETCD_LISTEN_CLIENT_URLS: http://0.0.0.0:2379      # 客户端监听地址
+      ETCD_ADVERTISE_CLIENT_URLS: http://etcd:2379      # 对外公布的客户端地址
+      ETCD_LISTEN_PEER_URLS: http://0.0.0.0:2380        # 集群内部通信地址
+      ETCD_INITIAL_ADVERTISE_PEER_URLS: http://etcd:2380 # 对外公布的集群地址
+      ETCD_INITIAL_CLUSTER: default=http://etcd:2380    # 集群成员配置
+      ETCD_INITIAL_CLUSTER_TOKEN: blog-cluster          # 集群标识
+      ETCD_INITIAL_CLUSTER_STATE: new                   # 新集群
+    ports:
+      - "2379:2379"  # 客户端API端口
+      - "2380:2380"  # 集群通信端口
+    volumes:
+      - etcd_data:/etcd-data
+    networks:
+      - blog_network
+
+  # 用户服务
+  user-service:
+    build:
+      context: .
+      dockerfile: internal/user/Dockerfile
+    container_name: blog_user_service
+    environment:
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
+      - ETCD_HOSTS=etcd:2379
+    depends_on:
+      - mysql
+      - redis
+      - etcd
+    networks:
+      - blog_network
+
+  # 博客服务
+  blog-service:
+    build:
+      context: .
+      dockerfile: internal/blog/Dockerfile
+    container_name: blog_blog_service
+    environment:
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
+      - ETCD_HOSTS=etcd:2379
+      - USER_SERVICE_HOST=user-service
+    depends_on:
+      - mysql
+      - redis
+      - etcd
+      - user-service
+    networks:
+      - blog_network
+
+  # 网关服务
+  gateway:
+    build:
+      context: .
+      dockerfile: internal/gateway/Dockerfile
+    container_name: blog_gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - ETCD_HOSTS=etcd:2379
+      - USER_SERVICE_HOST=user-service
+      - BLOG_SERVICE_HOST=blog-service
+    depends_on:
+      - etcd
+      - user-service
+      - blog-service
+    networks:
+      - blog_network
+
+volumes:
+  mysql_data:
+  redis_data:
+  etcd_data:
+
+networks:
+  blog_network:
+    driver: bridge

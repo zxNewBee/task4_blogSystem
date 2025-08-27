@@ -1,0 +1,23 @@
+Name: blog
+Host: 0.0.0.0
+Port: 8082
+ListenOn: 0.0.0.0:8082
+Mode: dev
+
+Etcd:
+  Hosts:
+    - localhost:2379
+  Key: blog.rpc
+
+MySQL:
+  DataSource: root:password@tcp(localhost:3306)/blog_system?charset=utf8mb4&parseTime=True&loc=Local
+
+RedisConf:
+  Host: 127.0.0.1:6379
+  Type: node
+
+UserRpc:
+  Etcd:
+    Hosts:
+      - localhost:2379
+    Key: user.rpc

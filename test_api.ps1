@@ -1,53 +1,96 @@
-# 测试用户注册和登录API
-Write-Host "测试用户认证API..." -ForegroundColor Green
+# Blog System API Test Script
+# Usage: .\test_api.ps1
 
-# 测试用户注册
-Write-Host "`n1. 测试用户注册..." -ForegroundColor Yellow
+Write-Host "=== Blog System API Test ===" -ForegroundColor Cyan
+
+$BaseUrl = "http://localhost:8080"
+
+# Test function
+function Test-API {
+    param(
+        [string]$Method,
+        [string]$Endpoint,
+        [string]$Body = "",
+        [string]$Description
+    )
+    
+    Write-Host "`nTesting: $Description" -ForegroundColor Yellow
+    Write-Host "Request: $Method $BaseUrl$Endpoint" -ForegroundColor Gray
+    
+    try {
+        $headers = @{
+            "Content-Type" = "application/json"
+        }
+        
+        if ($Method -eq "GET") {
+            $response = Invoke-RestMethod -Uri "$BaseUrl$Endpoint" -Method $Method -Headers $headers
+        } else {
+            $response = Invoke-RestMethod -Uri "$BaseUrl$Endpoint" -Method $Method -Headers $headers -Body $Body
+        }
+        
+        Write-Host "Response: " -ForegroundColor Green -NoNewline
+        $response | ConvertTo-Json -Depth 3 | Write-Host -ForegroundColor Green
+        return $true
+    } catch {
+        Write-Host "Error: $($_.Exception.Message)" -ForegroundColor Red
+        return $false
+    }
+}
+
+# Wait for services to start
+Write-Host "Waiting for services to start..." -ForegroundColor Yellow
+Start-Sleep -Seconds 5
+
+# Test user registration
 $registerBody = @{
     username = "testuser"
     password = "123456"
     email = "test@example.com"
+    nickname = "Test User"
 } | ConvertTo-Json
 
-try {
-    $registerResponse = Invoke-RestMethod -Uri "http://localhost:8080/api/register" -Method POST -ContentType "application/json" -Body $registerBody
-    Write-Host "注册成功: $($registerResponse.message)" -ForegroundColor Green
-} catch {
-    Write-Host "注册失败: $($_.Exception.Message)" -ForegroundColor Red
-}
+Test-API -Method "POST" -Endpoint "/api/user/register" -Body $registerBody -Description "User Registration"
 
-# 测试用户登录
-Write-Host "`n2. 测试用户登录..." -ForegroundColor Yellow
+# Test user login
 $loginBody = @{
     username = "testuser"
     password = "123456"
 } | ConvertTo-Json
 
-try {
-    $loginResponse = Invoke-RestMethod -Uri "http://localhost:8080/api/login" -Method POST -ContentType "application/json" -Body $loginBody
-    Write-Host "登录成功: $($loginResponse.message)" -ForegroundColor Green
-    Write-Host "Token: $($loginResponse.token)" -ForegroundColor Cyan
-    
-    # 保存token用于后续测试
-    $token = $loginResponse.token
-} catch {
-    Write-Host "登录失败: $($_.Exception.Message)" -ForegroundColor Red
-    exit
-}
+$loginResult = Test-API -Method "POST" -Endpoint "/api/user/login" -Body $loginBody -Description "User Login"
 
-# 测试获取用户信息
-Write-Host "`n3. 测试获取用户信息..." -ForegroundColor Yellow
-try {
-    $headers = @{
-        "Authorization" = "Bearer $token"
-    }
-    $profileResponse = Invoke-RestMethod -Uri "http://localhost:8080/api/profile" -Method GET -Headers $headers
-    Write-Host "获取用户信息成功:" -ForegroundColor Green
-    Write-Host "  ID: $($profileResponse.id)" -ForegroundColor White
-    Write-Host "  用户名: $($profileResponse.username)" -ForegroundColor White
-    Write-Host "  邮箱: $($profileResponse.email)" -ForegroundColor White
-} catch {
-    Write-Host "获取用户信息失败: $($_.Exception.Message)" -ForegroundColor Red
-}
+# Test create article
+$articleBody = @{
+    user_id = 1
+    title = "Test Article"
+    content = "This is a test article content for verifying blog system functionality."
+    summary = ""
+    tags = @("test", "debug")
+} | ConvertTo-Json
 
-Write-Host "`n测试完成!" -ForegroundColor Green
+Test-API -Method "POST" -Endpoint "/api/article" -Body $articleBody -Description "Create Article"
+
+# Test get article list
+Test-API -Method "GET" -Endpoint "/api/articles" -Description "Get Article List"
+
+# Test get article detail
+Test-API -Method "GET" -Endpoint "/api/article/1" -Description "Get Article Detail"
+
+# Test create comment
+$commentBody = @{
+    article_id = 4
+    user_id = 1
+    content = "This is a test comment"
+    parent_id = 0
+} | ConvertTo-Json
+
+Test-API -Method "POST" -Endpoint "/api/comment" -Body $commentBody -Description "Create Comment"
+
+# Test get comment list
+Test-API -Method "GET" -Endpoint "/api/article/4/comments" -Description "Get Article Comment List"
+
+# Test get user info
+Test-API -Method "GET" -Endpoint "/api/user/info?user_id=1" -Description "Get User Info"
+
+Write-Host "`n=== API Test Completed ===" -ForegroundColor Cyan
+Write-Host "If all tests are successful, the blog system is running normally!" -ForegroundColor Green

@@ -1,0 +1,73 @@
+syntax = "proto3";
+
+package user;
+
+option go_package = "./api/user";
+
+// 用户服务
+service User {
+  // 用户注册
+  rpc Register(RegisterReq) returns (RegisterResp);
+  // 用户登录
+  rpc Login(LoginReq) returns (LoginResp);
+  // 获取用户信息
+  rpc GetUserInfo(GetUserInfoReq) returns (GetUserInfoResp);
+  // 更新用户信息
+  rpc UpdateUserInfo(UpdateUserInfoReq) returns (UpdateUserInfoResp);
+}
+
+// 用户注册请求
+message RegisterReq {
+  string username = 1;
+  string password = 2;
+  string email = 3;
+  string nickname = 4;
+}
+
+// 用户注册响应
+message RegisterResp {
+  int64 user_id = 1;
+  string message = 2;
+}
+
+// 用户登录请求
+message LoginReq {
+  string username = 1;
+  string password = 2;
+}
+
+// 用户登录响应
+message LoginResp {
+  int64 user_id = 1;
+  string token = 2;
+  string message = 3;
+}
+
+// 获取用户信息请求
+message GetUserInfoReq {
+  int64 user_id = 1;
+}
+
+// 获取用户信息响应
+message GetUserInfoResp {
+  int64 user_id = 1;
+  string username = 2;
+  string email = 3;
+  string nickname = 4;
+  string avatar = 5;
+  int64 created_at = 6;
+  int64 updated_at = 7;
+}
+
+// 更新用户信息请求
+message UpdateUserInfoReq {
+  int64 user_id = 1;
+  string nickname = 2;
+  string email = 3;
+  string avatar = 4;
+}
+
+// 更新用户信息响应
+message UpdateUserInfoResp {
+  string message = 1;
+}
